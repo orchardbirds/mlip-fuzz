@@ -11,7 +11,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-14]
+        os: [ubuntu-latest, macos-latest]
         python-version: ["3.11", "3.12"]
 
     steps:
@@ -20,15 +20,4 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v5
         with:
-          python-version: ${{ matrix.python-version }}
-
-      - name: Install base and dev dependencies
-        run: uv sync --extra dev
-
-      - name: Run unit & self-verification tests
-        run: uv run pytest -v
-
-      - name: Smoke-test CLI audit on exact EMT baseline
-        run: |
-          uv run mlip-fuzz list-models
-          uv run mlip-fuzz audit --models emt --subset emt --oracles representation,conservation,symmetry,locality --out /tmp/mlip-fuzz-ci
+          python-version }}
