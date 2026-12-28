@@ -1,0 +1,19 @@
+# Python / uv environments
+.venv/
+.venv-*/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+
+# Model caches & ad-hoc audit runs (curated results live in benchmarks/)
+.cache/
+reports/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,65 @@
+[project]
+name = "mlip-fuzz"
+version = "0.1.0"
+description = "Deterministic metamorphic & differential fuzzer for universal Machine Learning Interatomic Potentials (uMLIPs)"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "ase>=3.23.0",
+    "numpy>=1.26.0",
+    "scipy>=1.12.0",
+    "spglib>=2.5.0",
+    "rich>=13.7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+mace = [
+    "torch>=2.5.0,<2.9.0",
+    "mace-torch>=0.3.10",
+]
+orb = [
+    "torch>=2.5.0,<2.9.0",
+    "orb-models>=0.4.0",
+]
+sevennet = [
+    "torch>=2.5.0,<2.9.0",
+    "sevenn>=0.10.0",
+]
+chgnet = [
+    "torch>=2.5.0,<2.9.0",
+    "chgnet>=0.3.8",
+]
+mattersim = [
+    "torch>=2.5.0,<2.9.0",
+    "mattersim>=1.1.0",
+]
+
+[project.scripts]
+mlip-fuzz = "mlip_fuzz.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mlip_fuzz"]
+
+[tool.uv]
+conflicts = [
+    [
+        { extra = "mace" },
+        { extra = "mattersim" },
+    ],
+    [
+        { extra = "sevennet" },
+        { extra = "mattersim" },
+    ],
+    [
+        { extra = "chgnet" },
+        { extra = "mattersim" },
+    ],
+]
+
