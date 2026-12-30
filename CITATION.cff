@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use mlip-fuzz or its physical-invariants scorecard in your research, please cite it as below."
+title: "mlip-fuzz: Deterministic Metamorphic and Differential Fuzzer for Universal MLIPs"
+type: software
+authors:
+  - family-names: Timbrell
+    given-names: Dan
+    alias: orchardbirds
+repository-code: "https://github.com/orchardbirds/mlip-fuzz"
+url: "https://github.com/orchardbirds/mlip-fuzz"
+license: MIT
+version: "0.2.0"
+date-released: "2026-12-30"
+keywords:
+  - machine-learning-interatomic-potentials
+  - materials-science
+  - atomistic-simulation
+  - metamorphic-testing
+  - fuzzing
+  - ase

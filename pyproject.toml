@@ -1,6 +1,6 @@
 [project]
 name = "mlip-fuzz"
-version = "0.1.0"
+version = "0.2.0"
 description = "Deterministic metamorphic & differential fuzzer for universal Machine Learning Interatomic Potentials (uMLIPs)"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"

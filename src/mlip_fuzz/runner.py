@@ -6,9 +6,10 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import numpy as np
+from ase.calculators.calculator import Calculator
 from ase.io import read as ase_read
 
-from mlip_fuzz.calculators import load_calculator
+from mlip_fuzz.calculators import load_calculator, load_custom_calculator
 from mlip_fuzz.oracles.conservation import run_conservation_oracle
 from mlip_fuzz.oracles.differential import run_differential_oracle
 from mlip_fuzz.oracles.dissociation import run_dissociation_oracle
@@ -82,15 +83,17 @@ def render_markdown_report(report: AuditReport) -> str:
 
 
 def run_audit(
-    model_names: list[str],
+    model_names: list[str] | None = None,
     oracles: list[str] | None = None,
     subset: str = "fast",
     device: str = "cpu",
     seed: int = 42,
     structures_path: Path | None = None,
     output_dir: Path | None = None,
+    calculators: dict[str, Calculator] | None = None,
+    custom_specs: list[str] | None = None,
 ) -> AuditReport:
-    """Execute the selected fuzzing oracles across the requested models."""
+    """Execute the selected fuzzing oracles across registered and/or custom calculators."""
     selected = oracles or ALL_ORACLES
     rng = np.random.default_rng(seed)
     ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
@@ -106,12 +109,23 @@ def run_audit(
     rattled = get_rattled_variants(pristine, rng=rng)
     pairs = get_dimer_pairs(subset=subset)
 
-    calcs = {m: load_calculator(m, device=device) for m in model_names}
+    calcs: dict[str, Calculator] = {}
+    for m in (model_names or []):
+        calcs[m] = load_calculator(m, device=device)
+    for spec in (custom_specs or []):
+        c_name, c_obj = load_custom_calculator(spec, device=device)
+        calcs[c_name] = c_obj
+    if calculators:
+        calcs.update(calculators)
 
+    if not calcs:
+        raise ValueError("Provide at least one model via model_names, custom_specs, or calculators.")
+
+    all_names = list(calcs.keys())
     report = AuditReport(
         timestamp=ts,
         seed=seed,
-        models=model_names,
+        models=all_names,
         oracles=selected,
         metadata={"subset": subset, "device": device, "n_structures": len(pristine)},
     )
@@ -148,4 +162,50 @@ def run_audit(
         (report_dir / "report.json").write_text(json.dumps(report.to_dict(), indent=2))
         (report_dir / "report.md").write_text(render_markdown_report(report))
 
+    return report
+
+
+def audit_calculator(
+    calc: Calculator,
+    name: str = "custom",
+    oracles: list[str] | None = None,
+    subset: str = "fast",
+    seed: int = 42,
+    structures_path: Path | None = None,
+    output_dir: Path | None = None,
+) -> AuditReport:
+    """Audit any custom ASE Calculator directly from Python."""
+    selected = oracles or ["representation", "conservation", "dissociation", "symmetry", "locality"]
+    return run_audit(
+        calculators={name: calc},
+        oracles=selected,
+        subset=subset,
+        seed=seed,
+        structures_path=structures_path,
+        output_dir=output_dir,
+    )
+
+
+def assert_physical_invariants(
+    calc: Calculator,
+    name: str = "custom",
+    oracles: list[str] | None = None,
+    subset: str = "fast",
+    seed: int = 42,
+    allow_warn: bool = True,
+) -> AuditReport:
+    """Pytest-friendly assertion helper: raises AssertionError if any physical invariant fails."""
+    report = audit_calculator(calc, name=name, oracles=oracles, subset=subset, seed=seed)
+    bad_statuses = {"FAIL", "ERROR"} if allow_warn else {"FAIL", "ERROR", "WARN"}
+    bad = [f for f in report.findings if f.status in bad_statuses]
+    if bad:
+        lines = [f"Physical invariant check failed for '{name}' ({len(bad)} violations):"]
+        for f in bad[:15]:
+            val = f"{f.metric_value:.5g} {f.units}" if f.metric_value is not None else "error"
+            lines.append(
+                f"  - [{f.status}] {f.oracle}.{f.check} on {f.structure}: {f.metric_name}={val} (threshold={f.threshold}) {f.details}"
+            )
+        if len(bad) > 15:
+            lines.append(f"  ... and {len(bad) - 15} more.")
+        raise AssertionError("\n".join(lines))
     return report

@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1003" height="482" viewBox="0 0 1003 482" role="img" aria-label="mlip-fuzz 8-Model Physical Invariants Scorecard">
+<defs>
+  <style>
+    .bg { fill: #ffffff; }
+    .title { font: 700 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #0f172a; }
+    .subtitle { font: 400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #475569; }
+    .col-hdr { font: 700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #1e293b; text-anchor: middle; }
+    .col-sub { font: 400 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #64748b; text-anchor: middle; }
+    .model { font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #0f172a; }
+    .cell-txt { font: 700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; text-anchor: middle; }
+    .tot-txt { font: 700 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; text-anchor: middle; }
+    .legend { font: 500 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #475569; }
+  </style>
+</defs>
+<rect class="bg" x="0" y="0" width="1003" height="482" rx="12" stroke="#e2e8f0" stroke-width="1.5"/>
+<text class="title" x="20" y="28">mlip-fuzz: Cross-Ecosystem uMLIP Physical Invariants Scorecard</text>
+<text class="subtitle" x="20" y="46">8 pretrained models across 5 uMLIP families · 958 zero-DFT checks · Apple M3 CPU (seed=42)</text>
+<text class="col-hdr" x="301.0" y="66">Representation</text>
+<text class="col-sub" x="301.0" y="79">SE(3) / O(3) / Cell</text>
+<text class="col-hdr" x="433.0" y="66">Conservation</text>
+<text class="col-sub" x="433.0" y="79">F & σ Gradients</text>
+<text class="col-hdr" x="565.0" y="66">Symmetry</text>
+<text class="col-sub" x="565.0" y="79">Wyckoff & Relax</text>
+<text class="col-hdr" x="697.0" y="66">Dissociation</text>
+<text class="col-sub" x="697.0" y="79">Additivity & Wall</text>
+<text class="col-hdr" x="829.0" y="66">Locality</text>
+<text class="col-sub" x="829.0" y="79">60 Å & 1/N ZBL</text>
+<text class="col-hdr" x="939.0" y="66">Total</text>
+<text class="col-sub" x="939.0" y="79">FAILs</text>
+<text class="model" x="20" y="111">mace-mpa-0</text>
+<rect x="240" y="90" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="301.0" y="110" fill="#166534">48/48 PASS</text>
+<rect x="372" y="90" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="433.0" y="110" fill="#166534">24/24 PASS</text>
+<rect x="504" y="90" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="565.0" y="110" fill="#166534">11/11 PASS</text>
+<rect x="636" y="90" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="697.0" y="110" fill="#166534">18/18 PASS</text>
+<rect x="768" y="90" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="829.0" y="110" fill="#166534">3/3 PASS</text>
+<rect x="911" y="92" width="56" height="28" rx="12" fill="#166534"/>
+<text class="tot-txt" x="939.0" y="110" fill="#ffffff">0</text>
+<rect x="14" y="128" width="975" height="44" fill="#f8fafc" rx="6"/>
+<text class="model" x="20" y="155">mattersim-1m</text>
+<rect x="240" y="134" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="301.0" y="154" fill="#166534">48/48 PASS</text>
+<rect x="372" y="134" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="433.0" y="154" fill="#166534">24/24 PASS</text>
+<rect x="504" y="134" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="565.0" y="154" fill="#166534">11/11 PASS</text>
+<rect x="636" y="134" width="122" height="32" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+<text class="cell-txt" x="697.0" y="154" fill="#991b1b">1 FAIL</text>
+<rect x="768" y="134" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="829.0" y="154" fill="#166534">3/3 PASS</text>
+<rect x="911" y="136" width="56" height="28" rx="12" fill="#d97706"/>
+<text class="tot-txt" x="939.0" y="154" fill="#ffffff">1</text>
+<text class="model" x="20" y="199">mace-mp-small</text>
+<rect x="240" y="178" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="301.0" y="198" fill="#166534">48/48 PASS</text>
+<rect x="372" y="178" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="433.0" y="198" fill="#166534">24/24 PASS</text>
+<rect x="504" y="178" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="565.0" y="198" fill="#166534">11/11 PASS</text>
+<rect x="636" y="178" width="122" height="32" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+<text class="cell-txt" x="697.0" y="198" fill="#991b1b">2 FAIL</text>
+<rect x="768" y="178" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="829.0" y="198" fill="#166534">3/3 PASS</text>
+<rect x="911" y="180" width="56" height="28" rx="12" fill="#d97706"/>
+<text class="tot-txt" x="939.0" y="198" fill="#ffffff">2</text>
+<rect x="14" y="216" width="975" height="44" fill="#f8fafc" rx="6"/>
+<text class="model" x="20" y="243">sevennet-0</text>
+<rect x="240" y="222" width="122" height="32" rx="6" fill="#fef9c3" stroke="#fde047" stroke-width="1"/>
+<text class="cell-txt" x="301.0" y="242" fill="#854d0e">3 WARN</text>
+<rect x="372" y="222" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="433.0" y="242" fill="#166534">24/24 PASS</text>
+<rect x="504" y="222" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="565.0" y="242" fill="#166534">11/11 PASS</text>
+<rect x="636" y="222" width="122" height="32" rx="6" fill="#fecaca" stroke="#ef4444" stroke-width="1"/>
+<text class="cell-txt" x="697.0" y="242" fill="#7f1d1d">3 FAIL</text>
+<rect x="768" y="222" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="829.0" y="242" fill="#166534">3/3 PASS</text>
+<rect x="911" y="224" width="56" height="28" rx="12" fill="#d97706"/>
+<text class="tot-txt" x="939.0" y="242" fill="#ffffff">3</text>
+<text class="model" x="20" y="287">chgnet</text>
+<rect x="240" y="266" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="301.0" y="286" fill="#166534">48/48 PASS</text>
+<rect x="372" y="266" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="433.0" y="286" fill="#166534">24/24 PASS</text>
+<rect x="504" y="266" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="565.0" y="286" fill="#166534">11/11 PASS</text>
+<rect x="636" y="266" width="122" height="32" rx="6" fill="#fecaca" stroke="#ef4444" stroke-width="1"/>
+<text class="cell-txt" x="697.0" y="286" fill="#7f1d1d">5 FAIL</text>
+<rect x="768" y="266" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="829.0" y="286" fill="#166534">3/3 PASS</text>
+<rect x="911" y="268" width="56" height="28" rx="12" fill="#dc2626"/>
+<text class="tot-txt" x="939.0" y="286" fill="#ffffff">5</text>
+<rect x="14" y="304" width="975" height="44" fill="#f8fafc" rx="6"/>
+<text class="model" x="20" y="331">orb-v3-conservative</text>
+<rect x="240" y="310" width="122" height="32" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+<text class="cell-txt" x="301.0" y="330" fill="#991b1b">1 FAIL</text>
+<rect x="372" y="310" width="122" height="32" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+<text class="cell-txt" x="433.0" y="330" fill="#166534">24/24 PASS</text>
+<rect x="504" y="310" width="122" height="32" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+<text class="cell-txt" x="565.0" y="330" fill="#991b1b">1 FAIL</text>
+<rect x="636" y="310" width="122" height="32" rx="6" fill="#fef9c3" stroke="#fde047" stroke-width="1"/>
+<text class="cell-txt" x="697.0" y="330" fill="#854d0e">3 WARN</text>
+<rect x="768" y="310" width="122" height="32" rx="6" fill="#fecaca" stroke="#ef4444" stroke-width="1"/>
+<text class="cell-txt" x="829.0" y="330" fill="#7f1d1d">3 FAIL</text>
+<rect x="911" y="312" width="56" height="28" rx="12" fill="#dc2626"/>
+<text class="tot-txt" x="939.0" y="330" fill="#ffffff">5</text>
+<text class="model" x="20" y="375">orb-v3-conservative-20</text>
+<rect x="240" y="354" width="122" height="32" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+<text class="cell-txt" x="301.0" y="374" fill="#991b1b">1 FAIL</text>
+<rect x="372" y="354" width="122" height="32" rx="6" fill="#fef9c3" stroke="#fde047" stroke-width="1"/>
+<text class="cell-txt" x="433.0" y="374" fill="#854d0e">2 WARN</text>
+<rect x="504" y="354" width="122" height="32" rx="6" fill="#fecaca" stroke="#ef4444" stroke-width="1"/>
+<text class="cell-txt" x="565.0" y="374" fill="#7f1d1d">4 FAIL</text>
+<rect x="636" y="354" width="122" height="32" rx="6" fill="#fecaca" stroke="#ef4444" stroke-width="1"/>
+<text class="cell-txt" x="697.0" y="374" fill="#7f1d1d">3 FAIL</text>
+<rect x="768" y="354" width="122" height="32" rx="6" fill="#fecaca" stroke="#ef4444" stroke-width="1"/>
+<text class="cell-txt" x="829.0" y="374" fill="#7f1d1d">3 FAIL</text>
+<rect x="911" y="356" width="56" height="28" rx="12" fill="#dc2626"/>
+<text class="tot-txt" x="939.0" y="374" fill="#ffffff">11</text>
+<rect x="14" y="392" width="975" height="44" fill="#f8fafc" rx="6"/>
+<text class="model" x="20" y="419">orb-v3-direct</text>
+<rect x="240" y="398" width="122" height="32" rx="6" fill="#fecaca" stroke="#ef4444" stroke-width="1"/>
+<text class="cell-txt" x="301.0" y="418" fill="#7f1d1d">6 FAIL</text>
+<rect x="372" y="398" width="122" height="32" rx="6" fill="#fecaca" stroke="#ef4444" stroke-width="1"/>
+<text class="cell-txt" x="433.0" y="418" fill="#7f1d1d">10 FAIL</text>
+<rect x="504" y="398" width="122" height="32" rx="6" fill="#fecaca" stroke="#ef4444" stroke-width="1"/>
+<text class="cell-txt" x="565.0" y="418" fill="#7f1d1d">3 FAIL</text>
+<rect x="636" y="398" width="122" height="32" rx="6" fill="#fecaca" stroke="#ef4444" stroke-width="1"/>
+<text class="cell-txt" x="697.0" y="418" fill="#7f1d1d">4 FAIL</text>
+<rect x="768" y="398" width="122" height="32" rx="6" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+<text class="cell-txt" x="829.0" y="418" fill="#991b1b">2 FAIL</text>
+<rect x="911" y="400" width="56" height="28" rx="12" fill="#dc2626"/>
+<text class="tot-txt" x="939.0" y="418" fill="#ffffff">25</text>
+<rect x="20" y="454" width="12" height="12" rx="3" fill="#dcfce7" stroke="#86efac"/>
+<text class="legend" x="38" y="464">All PASS</text>
+<rect x="155" y="454" width="12" height="12" rx="3" fill="#fef9c3" stroke="#fde047"/>
+<text class="legend" x="173" y="464">WARN only (0 FAIL)</text>
+<rect x="290" y="454" width="12" height="12" rx="3" fill="#fee2e2" stroke="#fca5a5"/>
+<text class="legend" x="308" y="464">1–2 FAIL</text>
+<rect x="425" y="454" width="12" height="12" rx="3" fill="#fecaca" stroke="#ef4444"/>
+<text class="legend" x="443" y="464">3+ FAIL</text>
+<text class="legend" x="983" y="464" text-anchor="end">github.com/orchardbirds/mlip-fuzz</text>
+</svg>

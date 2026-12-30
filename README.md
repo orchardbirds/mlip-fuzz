@@ -1,27 +1,22 @@
 # `mlip-fuzz`
 
+[![CI](https://github.com/orchardbirds/mlip-fuzz/actions/workflows/ci.yml/badge.svg)](https://github.com/orchardbirds/mlip-fuzz/actions/workflows/ci.yml)
+[![Python 3.11–3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 **Deterministic, zero-DFT metamorphic & differential fuzzer for Universal Machine Learning Interatomic Potentials (uMLIPs).**
 
-Static DFT leaderboards (energy/force MAE on near-equilibrium test sets) routinely miss severe physical-law violations hidden in the tails of configurational space—symmetry erasure, non-conservative stresses, short-range repulsive "black holes", `O(3)` parity leaks, `1/N` pair-repulsion dilution, and non-local force coupling across empty vacuum.
+Static DFT leaderboards (energy/force MAE on near-equilibrium test sets) routinely miss severe physical-law violations hidden in the tails of configurational space—symmetry erasure, non-conservative stresses, short-range repulsive "black holes", `O(3)` parity leaks, fixed-`k` kNN cutoff discontinuities, `1/N` pair-repulsion dilution, and non-local force coupling across empty vacuum.
 
-`mlip-fuzz` tests **any** `ase.calculators.calculator.Calculator` against **6 zero-DFT physical and cross-model oracles** on a laptop (tested on Apple M3 CPU in under 4 minutes across 8 models) and exports minimal failing `.extxyz` reproducers plus Markdown/JSON scorecards.
+`mlip-fuzz` audits and adaptively fuzzes **any** `ase.calculators.calculator.Calculator` against **6 zero-DFT physical and cross-model oracles** on a laptop (tested on Apple M3 CPU in under 4 minutes across 8 models) and automatically emits minimal `.extxyz` + standalone `.py` bug reproducers.
 
 ---
 
 ## Cross-Ecosystem Scorecard (8 Models, 958 Zero-DFT Checks)
 
-Audited on Apple M3 CPU (`seed=42`, `--subset fast`). Full scorecard: [`benchmarks/ecosystem_scorecard.md`](benchmarks/ecosystem_scorecard.md) · Root-cause deep dive: [`benchmarks/orb_v3_locality_investigation.md`](benchmarks/orb_v3_locality_investigation.md) · Downstream catalysis & defect impact: [`benchmarks/downstream_impact.md`](benchmarks/downstream_impact.md).
+![mlip-fuzz 8-Model Physical Invariants Scorecard](benchmarks/scorecard_heatmap.svg)
 
-| Model | Rep. (`SE(3)`/Cell) | Conservation (`F`/`σ`) | Symmetry | Dissociation | Locality (`60 Å` / `1/N`) | Total FAIL |
-|---|---|---|---|---|---|---:|
-| **`mace-mpa-0`** | 48/48 PASS | 24/24 PASS | 11/11 PASS | 18/18 PASS | 3/3 PASS | **0** |
-| **`mattersim-1m`** | 48/48 PASS | 24/24 PASS | 11/11 PASS | **1 FAIL** (17P) | 3/3 PASS | **1** |
-| **`mace-mp-small`** | 48/48 PASS | 24/24 PASS | 11/11 PASS | **2 FAIL** (16P) | 3/3 PASS | **2** |
-| **`sevennet-0`** | 3 WARN (45P) | 24/24 PASS | 11/11 PASS | **3 FAIL** (15P) | 3/3 PASS | **3** |
-| **`chgnet`** | 48/48 PASS | 24/24 PASS | 11/11 PASS | **5 FAIL** (13P) | 3/3 PASS | **5** |
-| **`orb-v3-conservative`** | **1 FAIL** (8W) | 24/24 PASS | **1 FAIL** (2W) | 3 WARN (15P) | **3 FAIL** (0P) | **5** |
-| **`orb-v3-conservative-20`** | **1 FAIL** (7W) | 2 WARN (22P) | **4 FAIL** (2W) | **3 FAIL** (2W) | **3 FAIL** (0P) | **11** |
-| **`orb-v3-direct`** | **6 FAIL** (6W) | **10 FAIL** (2W) | **3 FAIL** (2W) | **4 FAIL** (14P) | **2 FAIL** (1W) | **25** |
+Audited on Apple M3 CPU (`seed=42`, `--subset fast`). Full scorecard: [`benchmarks/ecosystem_scorecard.md`](benchmarks/ecosystem_scorecard.md) · Root-cause deep dive: [`benchmarks/orb_v3_locality_investigation.md`](benchmarks/orb_v3_locality_investigation.md) · Downstream catalysis & defect impact: [`benchmarks/downstream_impact.md`](benchmarks/downstream_impact.md).
 
 ### Key Bugs & Architectural Trade-Offs Surfaced Automatically
 - **Zero-edge, zero-ZBL non-local force coupling in `orb-v3`:** Because `EnergyHead` mean-pools node latents *before* a nonlinear `SiLU` MLP (`E = N · MLP(mean_i(h_i))`), placing a disconnected `Cu₃₂` cluster **60 Å away** (0 graph edges, `E_ZBL = 0`) shifts the force on a stretched `Si-O` dimer (`2.00 Å`) by **0.147 eV/Å (2.10%)** in `orb-v3-conservative` (`float64`), and compressing that remote cluster shifts `F(Si)` by **6.82 meV/Å** across empty vacuum.
@@ -30,6 +25,41 @@ Audited on Apple M3 CPU (`seed=42`, `--subset fast`). Full scorecard: [`benchmar
 - **Short-range repulsive "black holes":** `mace-mp-small` (`Si-O`: `-303.3 eV` at `0.55 Å`), `sevennet-0` (`Cu-O`: `-8.15 eV` at `0.55 Å`), and `chgnet` (5/6 dimers). Notably, **`mace-mpa-0`** eliminated these completely (`104/104 PASS`).
 - **Downstream catalysis & defect impact ([`benchmarks/downstream_impact.md`](benchmarks/downstream_impact.md)):** On a converged `4×4×5` Cu(111) slab with 16 Å vacuum, `orb-v3-conservative` shifts the intramolecular force on a floating gas-phase CO molecule by **67.89 meV/Å** (getting *worse* as the slab grows from `3×3×4` → `4×4×5`) and causes a **9.5–14.5 meV** mismatch between separated vs. in-box adsorption energy definitions (`mace-mpa-0`: `0.0000 meV`, `0.0000 meV/Å`). On a `4×4×4` Si monovacancy, `orb-v3-*` breaks exact `T_d` nearest-neighbor force symmetry by **3.1–12.8 meV/Å** (`mace-mpa-0`: `0.0000 meV/Å`).
 - **`O(3)` mirror-parity leak in `sevennet-0`:** Passes `SE(3)` rotations cleanly, but exhibits up to `9.68 meV/Å` and `0.254 meV/atom` discrepancy under improper mirror reflection (`o3_mirror_reflection`).
+
+---
+
+## Use It on Your Own MLIP (2 Lines of Python or CLI)
+
+### 1. Drop into `pytest` for Your Own Model
+```python
+import mlip_fuzz
+
+def test_my_mlip_physical_invariants():
+    calc = load_my_custom_ase_calculator()
+    mlip_fuzz.assert_physical_invariants(calc, name="my-mlip", subset="fast")
+```
+
+### 2. Audit Any Custom Calculator from the CLI (No Forking Needed)
+```bash
+# Point --calc at any module:factory or local_file.py:factory returning an ASE Calculator
+uv run mlip-fuzz audit \
+  --calc my-model=path/to/my_calc.py:make_calculator \
+  --models mace-mpa-0 \
+  --oracles representation,conservation,symmetry,dissociation,locality,differential
+```
+
+### 3. Run the Adaptive Fuzzer (`mlip-fuzz fuzz`)
+Actively hunts for worst-case failures across random periodic-table element pairs, 3D ray-bisection cutoff/kNN discontinuities (`< 0.001 Å` precision), and adversarial `SL(3, Z)` unimodular skewed cells—and writes **self-contained runnable `.py` bug reproducers**:
+
+```bash
+uv run mlip-fuzz fuzz \
+  --model orb-v3-conservative-20 \
+  --campaigns pairs,cutoff,cells \
+  --pool common \
+  --budget 10
+```
+
+> Example live catch (`44s` on Apple M3 CPU): `mlip-fuzz fuzz` automatically bisected a **`0.000625 Å`** displacement of a single Si atom in `orb-v3-conservative-20` that causes a **`10.07 meV` energy jump** (`7.29 eV/Å` trapezoidal work discontinuity, `21.5 meV/Å` force jump) when the 20th and 21st kNN neighbors swap (`mace-mpa-0`: `0` violations).
 
 ---
 
@@ -46,7 +76,7 @@ Audited on Apple M3 CPU (`seed=42`, `--subset fast`). Full scorecard: [`benchmar
 
 ---
 
-## Quickstart
+## Quickstart & Reproducing the 8-Model Scorecard
 
 Requires Python 3.11–3.12 and [`uv`](https://docs.astral.sh/uv/).
 
@@ -54,18 +84,10 @@ Requires Python 3.11–3.12 and [`uv`](https://docs.astral.sh/uv/).
 # 1. Install base dependencies + test suite
 uv sync --python 3.12 --extra dev
 
-# 2. Self-verify oracles on exact analytical ASE potentials (zero false positives)
+# 2. Self-verify oracles & adaptive fuzzer on exact analytical ASE potentials
 uv run pytest -v
 
-# 3. Run a baseline smoke audit
-uv run mlip-fuzz audit --models emt --subset emt --oracles representation,conservation,symmetry,locality
-```
-
-### Auditing Real uMLIPs
-
-Install optional model extras (`mace`, `orb`, `sevennet`, `chgnet`):
-
-```bash
+# 3. Install optional uMLIP extras and audit
 uv sync --python 3.12 --extra dev --extra mace --extra orb --extra sevennet --extra chgnet
 
 uv run mlip-fuzz audit \
@@ -88,19 +110,8 @@ uv run mlip-fuzz audit \
 >   --out-md reports/ecosystem_scorecard.md
 > ```
 
-### Auditing Your Own Crystal Corpus (CIF / extxyz)
-
-```bash
-uv run mlip-fuzz audit \
-  --models mace-mpa-0,orb-v3-conservative \
-  --structures path/to/cifs_or_trajectory.extxyz \
-  --oracles representation,conservation,symmetry,differential
-```
-
-Failing structures are automatically written as minimal `.extxyz` reproducers inside `reports/audit_<timestamp>/reproducers/`.
-
 ---
 
-## License
+## Citation & License
 
-MIT — see [`LICENSE`](LICENSE).
+MIT — see [`LICENSE`](LICENSE). Citation metadata is provided in [`CITATION.cff`](CITATION.cff).

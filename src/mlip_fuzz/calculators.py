@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import importlib
+import importlib.util
 import inspect
 import json
 import os
@@ -155,6 +157,61 @@ def load_calculator(name: str, device: str = "cpu", **kwargs) -> Calculator:
     if name in {"emt", "lj"}:
         return REGISTRY[name](**kwargs)
     return REGISTRY[name](device=device, **kwargs)
+
+
+def load_custom_calculator(spec: str, device: str = "cpu") -> tuple[str, Calculator]:
+    """Load a user-provided ASE Calculator from '[name=]module.path:factory' or '[name=]file.py:factory'.
+
+    The factory callable may accept a 'device' keyword argument or take no arguments.
+    If the attribute is already an ASE Calculator instance, it is returned directly.
+    """
+    if "=" in spec:
+        custom_name, target = spec.split("=", 1)
+        custom_name = custom_name.strip()
+    else:
+        custom_name = None
+        target = spec
+
+    if ":" not in target:
+        raise ValueError(
+            f"Invalid --calc spec '{spec}'. Expected '[name=]module.path:factory' or '[name=]path/to/file.py:factory'."
+        )
+    mod_or_path, attr_name = target.rsplit(":", 1)
+    mod_or_path = mod_or_path.strip()
+    attr_name = attr_name.strip()
+
+    file_candidate = Path(mod_or_path)
+    if mod_or_path.endswith(".py") or file_candidate.is_file():
+        if not file_candidate.is_file():
+            raise FileNotFoundError(f"Custom calculator file not found: {file_candidate}")
+        mod_spec = importlib.util.spec_from_file_location("_mlip_fuzz_custom_calc", str(file_candidate))
+        if mod_spec is None or mod_spec.loader is None:
+            raise ImportError(f"Could not load Python module from {file_candidate}")
+        module = importlib.util.module_from_spec(mod_spec)
+        mod_spec.loader.exec_module(module)
+        default_name = f"{file_candidate.stem}:{attr_name}"
+    else:
+        module = importlib.import_module(mod_or_path)
+        default_name = f"{mod_or_path.split('.')[-1]}:{attr_name}"
+
+    obj = getattr(module, attr_name)
+    if isinstance(obj, Calculator):
+        calc = obj
+    elif callable(obj):
+        sig = inspect.signature(obj)
+        if "device" in sig.parameters or any(
+            p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
+        ):
+            calc = obj(device=device)
+        else:
+            calc = obj()
+    else:
+        raise TypeError(f"Target '{target}' must be an ASE Calculator or callable factory, got {type(obj)}")
+
+    if not isinstance(calc, Calculator):
+        raise TypeError(f"Factory '{target}' did not return an ASE Calculator (got {type(calc)})")
+
+    return (custom_name or default_name), calc
 
 
 def list_models() -> list[str]:
