@@ -121,7 +121,9 @@ def run_symmetry_oracle(
 
             a_rel = base_atoms.copy()
             a_rel.calc = calc
-            opt = LBFGS(FrechetCellFilter(a_rel), logfile=None)
+            has_stress = "stress" in getattr(calc, "implemented_properties", ["stress"])
+            target_obj = FrechetCellFilter(a_rel) if has_stress else a_rel
+            opt = LBFGS(target_obj, logfile=None)
             opt.run(fmax=fmax, steps=max_steps)
 
             sg_after, sym_after = _get_spacegroup(a_rel, symprec=1e-2)

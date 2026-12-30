@@ -90,8 +90,47 @@ def _load_orb(variant: str = "orb_v2", device: str = "cpu", **kwargs) -> Calcula
     loaded = loader(device=device, **kwargs)
     if is_v07 and isinstance(loaded, tuple):
         orbff, atoms_adapter = loaded
-        return ORBCalculator(orbff, atoms_adapter=atoms_adapter, device=device)
-    return ORBCalculator(loaded, device=device)
+        calc = ORBCalculator(orbff, atoms_adapter=atoms_adapter, device=device)
+    else:
+        calc = ORBCalculator(loaded, device=device)
+
+    if getattr(calc, "expects_charge_and_spin", False):
+        return _DefaultChargeSpinCalculator(calc)
+    return calc
+
+
+class _DefaultChargeSpinCalculator(Calculator):
+    """Thin ASE wrapper injecting neutral charge=0 and parity-valid spin=1/2 when absent."""
+
+    def __init__(self, inner: Calculator):
+        super().__init__()
+        self._inner = inner
+        self.implemented_properties = list(getattr(inner, "implemented_properties", ["energy", "forces"]))
+
+    def calculate(self, atoms=None, properties=("energy", "forces"), system_changes=None):
+        a = atoms.copy()
+        a.info.setdefault("charge", 0)
+        if "spin" not in a.info:
+            n_elec = int(sum(a.get_atomic_numbers())) - int(a.info["charge"])
+            a.info["spin"] = 1 if (n_elec % 2 == 0) else 2
+        self._inner.calculate(a, properties=properties)
+        self.results = dict(self._inner.results)
+        self.atoms = atoms.copy()
+
+
+def _load_upet(model_name: str = "pet-mad-s", version: str = "latest", device: str = "cpu", **kwargs) -> Calculator:
+    try:
+        from upet.ase import UPETCalculator
+    except ImportError as exc:
+        raise ImportError(
+            "upet is not installed. Run: uv pip install upet"
+        ) from exc
+    if "checkpoint_path" not in kwargs:
+        hf_home = Path(os.environ.get("HF_HOME", Path.home() / ".cache" / "huggingface"))
+        matches = sorted(hf_home.glob(f"**/models/{model_name}-*.ckpt"))
+        if matches:
+            return UPETCalculator(checkpoint_path=str(matches[-1]), device=device, **kwargs)
+    return UPETCalculator(model=model_name, version=version, device=device, **kwargs)
 
 
 def _load_sevennet(model_name: str = "7net-0", device: str = "cpu", **kwargs) -> Calculator:
@@ -140,11 +179,14 @@ REGISTRY: dict[str, Callable[..., Calculator]] = {
     "orb-v3-conservative-20": lambda **kw: _load_orb("orb_v3_conservative_20_omat", **kw),
     "orb-v3-direct": lambda **kw: _load_orb("orb_v3_direct_inf_omat", **kw),
     "orb-v3-direct-20": lambda **kw: _load_orb("orb_v3_direct_20_omat", **kw),
+    "orbmol-v2": lambda **kw: _load_orb("orbmol_v2", **kw),
     "sevennet-0": lambda **kw: _load_sevennet("7net-0", **kw),
-    "sevennet-mf-ompa": lambda **kw: _load_sevennet("7net-mf-ompa", **kw),
+    "sevennet-mf-ompa": lambda **kw: _load_sevennet("7net-mf-ompa", modal="mpa", **kw),
     "chgnet": _load_chgnet,
     "mattersim-1m": lambda **kw: _load_mattersim("MatterSim-v1.0.0-1M.pth", **kw),
     "mattersim-5m": lambda **kw: _load_mattersim("MatterSim-v1.0.0-5M.pth", **kw),
+    "pet-mad-s": lambda **kw: _load_upet("pet-mad-s", **kw),
+    "pet-mad-xs": lambda **kw: _load_upet("pet-mad-xs", **kw),
 }
 
 

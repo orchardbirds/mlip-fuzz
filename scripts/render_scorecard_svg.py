@@ -78,7 +78,7 @@ def render_svg(scorecard_json: Path, out_svg: Path) -> None:
         "</defs>",
         f'<rect class="bg" x="0" y="0" width="{width}" height="{height}" rx="12" stroke="#e2e8f0" stroke-width="1.5"/>',
         f'<text class="title" x="{pad_x}" y="28">mlip-fuzz: Cross-Ecosystem uMLIP Physical Invariants Scorecard</text>',
-        f'<text class="subtitle" x="{pad_x}" y="46">8 pretrained models across 5 uMLIP families · 958 zero-DFT checks · Apple M3 CPU (seed=42)</text>',
+        f'<text class="subtitle" x="{pad_x}" y="46">{len(models_sorted)} pretrained models across 6 uMLIP families · {len(findings):,} zero-DFT checks · Apple M3 CPU (seed=42)</text>',
     ]
 
     # Column headers

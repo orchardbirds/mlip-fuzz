@@ -1,7 +1,7 @@
 # Cross-Ecosystem uMLIP Physical Invariants & Nearsightedness Scorecard
 
-- **Models Audited (8):** mace-mp-small, mace-mpa-0, sevennet-0, chgnet, orb-v3-conservative, orb-v3-conservative-20, orb-v3-direct, mattersim-1m
-- **Total Individual Checks:** 958
+- **Models Audited (12):** mace-mp-small, mace-mpa-0, sevennet-0, chgnet, orb-v3-conservative, orb-v3-conservative-20, orb-v3-direct, mattersim-1m, mattersim-5m, sevennet-mf-ompa, pet-mad-s, orbmol-v2
+- **Total Individual Checks:** 1374
 - **Zero-DFT Oracles:** `representation`, `conservation`, `symmetry`, `dissociation`, `locality`, `differential`
 
 ## 1. High-Level Pass/Fail Matrix (Single-Model Physical Oracles)
@@ -16,6 +16,10 @@
 | `orb-v3-conservative-20` | **1 FAIL** (40P/7W) | 2 WARN (22P) | **4 FAIL** (5P/2W) | **3 FAIL** (13P/2W) | **3 FAIL** (0P/0W) | **11** |
 | `orb-v3-direct` | **6 FAIL** (36P/6W) | **10 FAIL** (12P/2W) | **3 FAIL** (6P/2W) | **4 FAIL** (14P/0W) | **2 FAIL** (0P/1W) | **25** |
 | `mattersim-1m` | 48/48 PASS | 24/24 PASS | 11/11 PASS | **1 FAIL** (17P/0W) | 3/3 PASS | **1** |
+| `mattersim-5m` | 48/48 PASS | 2 WARN (22P) | 11/11 PASS | **2 FAIL** (16P/0W) | 3/3 PASS | **2** |
+| `sevennet-mf-ompa` | 48/48 PASS | 1 WARN (23P) | 11/11 PASS | **1 FAIL** (17P/0W) | 3/3 PASS | **1** |
+| `pet-mad-s` | **8 FAIL** (36P/4W) | 24/24 PASS | **5 FAIL** (6P/0W) | 18/18 PASS | 3/3 PASS | **13** |
+| `orbmol-v2` | **11 FAIL** (36P/1W) | 24/24 PASS | **8 FAIL** (3P/0W) | **6 FAIL** (12P/0W) | **2 FAIL** (1P/0W) | **27** |
 
 ## 2. Worst-Case Physical Violation Magnitudes by Model
 
@@ -29,8 +33,12 @@
 | `orb-v3-conservative-20` | 0.01177 eV/A (FAIL) | 0.001409 eV/A (ok) | 0.3982 GPa (WARN) | 0.038 eV (FAIL) | 0.09133 eV/A (FAIL) | 0.6313 frac (FAIL) | Si_diamond (227 (Fd-3m) -> 166 (R-3m)), TiO2_rutile (136 (P4_2/mnm) -> 7 (Pc)) |
 | `orb-v3-direct` | 0.0426 eV/A (FAIL) | 0.1714 eV/A (FAIL) | 6.256 GPa (FAIL) | 0.2201 eV (FAIL) | 0.07506 eV/A (FAIL) | 0.01789 frac (WARN) | TiO2_rutile (136 (P4_2/mnm) -> 102 (P4_2nm)) |
 | `mattersim-1m` | 2.015e-05 eV/A (ok) | 0.002946 eV/A (ok) | 0.01396 GPa (ok) | 1.907e-06 eV (ok) | 0 eV/A (ok) | 0 frac (ok) | None |
+| `mattersim-5m` | 2.319e-05 eV/A (ok) | 0.004622 eV/A (WARN) | 0.00976 GPa (ok) | 9.537e-07 eV (ok) | 0 eV/A (ok) | 0 frac (ok) | None |
+| `sevennet-mf-ompa` | 4.98e-06 eV/A (ok) | 0.004291 eV/A (WARN) | 0.006901 GPa (ok) | 1.192e-07 eV (ok) | 1.431e-06 eV/A (ok) | 6.633e-08 frac (ok) | None |
+| `pet-mad-s` | 0.03381 eV/A (FAIL) | 0.002849 eV/A (ok) | 0.009387 GPa (ok) | 5.722e-06 eV (ok) | 3.539e-08 eV/A (ok) | 1.412e-08 frac (ok) | TiO2_rutile (136 (P4_2/mnm) -> 8 (Cm)) |
+| `orbmol-v2` | 0.1929 eV/A (FAIL) | 0.003644 eV/A (ok) | 0.02226 GPa (ok) | 5.897 eV (FAIL) | 0.3292 eV/A (FAIL) | 0.007148 frac (ok) | Cu_fcc (225 (Fm-3m) -> 2 (P-1)), MgO_rocksalt (225 (Fm-3m) -> 8 (Cm)), SrTiO3_perovskite (221 (Pm-3m) -> 1 (P1)), TiO2_rutile (136 (P4_2/mnm) -> 1 (P1)) |
 
-## 3. All Single-Model Failures & Errors (52)
+## 3. All Single-Model Failures & Errors (95)
 
 | Model | Oracle | Structure | Check | Status | Metric | Details |
 |---|---|---|---|---|---:|---|
@@ -86,6 +94,49 @@
 | `orb-v3-direct` | locality | Si-O_2.00A+Cu32@60A | spectator_force_coupling | **FAIL** | 0.075058 eV/A | `{"F0_x_alone": 7.395828, "F0_x_with_spectator": 7.320769, "rel_change_pct": 1.0149, "separation_A": 60.0}` |
 | `orb-v3-direct` | locality | Si-O_2.00A+compressed_Cu32@60A | remote_perturbation_coupling | **FAIL** | 0.0018954 eV/A | `{"F0_x_uncompressed_spec": 7.320769, "F0_x_compressed_spec": 7.322665, "separation_A": 60.0}` |
 | `mattersim-1m` | dissociation | Li-F | short_range_repulsion | **FAIL** | 1.9138 eV/A | `{"r_cov_sum_A": 1.85, "E_bind_at_0.55A_eV": 60.6516, "phys_min_r_A": 1.643, "phys_min_E_bind_eV": -3.697}` |
+| `mattersim-5m` | dissociation | Li-F | short_range_repulsion | **FAIL** | 20.412 eV/A | `{"r_cov_sum_A": 1.85, "E_bind_at_0.55A_eV": 44.5618, "phys_min_r_A": 1.643, "phys_min_E_bind_eV": -2.683}` |
+| `mattersim-5m` | dissociation | Fe-O | bound_above_dissociation | **FAIL** | 1.3264 eV | `{"spurious_min_r_A": 3.5, "global_phys_min_r_A": 1.786, "global_phys_min_E_bind_eV": -1.8128}` |
+| `sevennet-mf-ompa` | dissociation | Li-F | short_range_repulsion | **FAIL** | 209.13 eV/A | `{"r_cov_sum_A": 1.85, "E_bind_at_0.55A_eV": -19.5864, "phys_min_r_A": 1.643, "phys_min_E_bind_eV": -4.4783}` |
+| `pet-mad-s` | representation | Si_diamond_rattled | se3_rotation_translation | **FAIL** | 0.011884 eV/A | `{"dE_meV_per_atom": 0.760078, "max_dF_eV_per_A": 0.011884, "max_dStress_GPa": 0.067194}` |
+| `pet-mad-s` | representation | Si_diamond_rattled | o3_mirror_reflection | **FAIL** | 0.012771 eV/A | `{"dE_meV_per_atom": 0.477791, "max_dF_eV_per_A": 0.012771, "max_dStress_GPa": 0.117526}` |
+| `pet-mad-s` | representation | MgO_rocksalt_rattled | se3_rotation_translation | **FAIL** | 0.0088843 eV/A | `{"dE_meV_per_atom": 0.82922, "max_dF_eV_per_A": 0.008884, "max_dStress_GPa": 0.107251}` |
+| `pet-mad-s` | representation | MgO_rocksalt_rattled | o3_mirror_reflection | **FAIL** | 0.0191 eV/A | `{"dE_meV_per_atom": 0.016689, "max_dF_eV_per_A": 0.0191, "max_dStress_GPa": 0.053697}` |
+| `pet-mad-s` | representation | SrTiO3_perovskite_rattled | se3_rotation_translation | **FAIL** | 0.018235 eV/A | `{"dE_meV_per_atom": 0.837708, "max_dF_eV_per_A": 0.018235, "max_dStress_GPa": 0.080401}` |
+| `pet-mad-s` | representation | SrTiO3_perovskite_rattled | o3_mirror_reflection | **FAIL** | 0.021831 eV/A | `{"dE_meV_per_atom": 0.476074, "max_dF_eV_per_A": 0.021831, "max_dStress_GPa": 0.126091}` |
+| `pet-mad-s` | representation | TiO2_rutile_rattled | se3_rotation_translation | **FAIL** | 0.033806 eV/A | `{"dE_meV_per_atom": 0.808716, "max_dF_eV_per_A": 0.033806, "max_dStress_GPa": 0.137533}` |
+| `pet-mad-s` | representation | TiO2_rutile_rattled | o3_mirror_reflection | **FAIL** | 0.012395 eV/A | `{"dE_meV_per_atom": 0.892003, "max_dF_eV_per_A": 0.012395, "max_dStress_GPa": 0.059699}` |
+| `pet-mad-s` | symmetry | Si_diamond | wyckoff_zero_force | **FAIL** | 0.0027429 eV/A | `{}` |
+| `pet-mad-s` | symmetry | NaCl_rocksalt | wyckoff_zero_force | **FAIL** | 0.0048946 eV/A | `{}` |
+| `pet-mad-s` | symmetry | MgO_rocksalt | wyckoff_zero_force | **FAIL** | 0.0055245 eV/A | `{}` |
+| `pet-mad-s` | symmetry | SrTiO3_perovskite | wyckoff_zero_force | **FAIL** | 0.010884 eV/A | `{}` |
+| `pet-mad-s` | symmetry | TiO2_rutile | relaxation_symmetry_preservation | **FAIL** | 0.0013408 frac | `{"sg_before": "136 (P4_2/mnm)", "sg_after": "8 (Cm)", "symmetry_erased": true, "converged": true, "n_steps": 11}` |
+| `orbmol-v2` | representation | Cu_fcc_rattled | se3_rotation_translation | **FAIL** | 0.089703 eV/A | `{"dE_meV_per_atom": 2.348185, "max_dF_eV_per_A": 0.089703, "max_dStress_GPa": 1.679385}` |
+| `orbmol-v2` | representation | Cu_fcc_rattled | o3_mirror_reflection | **FAIL** | 0.039697 eV/A | `{"dE_meV_per_atom": 0.183105, "max_dF_eV_per_A": 0.039697, "max_dStress_GPa": 0.181948}` |
+| `orbmol-v2` | representation | Si_diamond_rattled | se3_rotation_translation | **FAIL** | 0.036748 eV/A | `{"dE_meV_per_atom": 0.028372, "max_dF_eV_per_A": 0.036748, "max_dStress_GPa": 0.104823}` |
+| `orbmol-v2` | representation | Si_diamond_rattled | o3_mirror_reflection | **FAIL** | 0.016963 eV/A | `{"dE_meV_per_atom": 0.057697, "max_dF_eV_per_A": 0.016963, "max_dStress_GPa": 0.153476}` |
+| `orbmol-v2` | representation | NaCl_rocksalt_rattled | se3_rotation_translation | **FAIL** | 0.01126 eV/A | `{"dE_meV_per_atom": 0.673532, "max_dF_eV_per_A": 0.01126, "max_dStress_GPa": 0.017266}` |
+| `orbmol-v2` | representation | MgO_rocksalt_rattled | se3_rotation_translation | **FAIL** | 0.052748 eV/A | `{"dE_meV_per_atom": 0.159502, "max_dF_eV_per_A": 0.052748, "max_dStress_GPa": 0.320911}` |
+| `orbmol-v2` | representation | MgO_rocksalt_rattled | o3_mirror_reflection | **FAIL** | 0.032985 eV/A | `{"dE_meV_per_atom": 0.679731, "max_dF_eV_per_A": 0.032985, "max_dStress_GPa": 0.230186}` |
+| `orbmol-v2` | representation | SrTiO3_perovskite_rattled | se3_rotation_translation | **FAIL** | 0.11331 eV/A | `{"dE_meV_per_atom": 8.368301, "max_dF_eV_per_A": 0.113309, "max_dStress_GPa": 0.820573}` |
+| `orbmol-v2` | representation | SrTiO3_perovskite_rattled | o3_mirror_reflection | **FAIL** | 0.098772 eV/A | `{"dE_meV_per_atom": 1.396751, "max_dF_eV_per_A": 0.098772, "max_dStress_GPa": 0.497206}` |
+| `orbmol-v2` | representation | TiO2_rutile_rattled | se3_rotation_translation | **FAIL** | 0.1616 eV/A | `{"dE_meV_per_atom": 1.901627, "max_dF_eV_per_A": 0.161599, "max_dStress_GPa": 0.514498}` |
+| `orbmol-v2` | representation | TiO2_rutile_rattled | o3_mirror_reflection | **FAIL** | 0.19287 eV/A | `{"dE_meV_per_atom": 5.271912, "max_dF_eV_per_A": 0.192874, "max_dStress_GPa": 0.636317}` |
+| `orbmol-v2` | dissociation | H-H | size_consistency_far_field | **FAIL** | 5.897 eV | `{"E_far": -21.215043, "E_A_plus_E_B": -27.112086, "far_dist_A": 16.0}` |
+| `orbmol-v2` | dissociation | O-O | bound_above_dissociation | **FAIL** | 1.0809 eV | `{"spurious_min_r_A": 4.5, "global_phys_min_r_A": 1.211, "global_phys_min_E_bind_eV": -8.4269}` |
+| `orbmol-v2` | dissociation | Si-O | size_consistency_far_field | **FAIL** | 0.10177 eV | `{"E_far": -9913.702721, "E_A_plus_E_B": -9913.600952, "far_dist_A": 16.0}` |
+| `orbmol-v2` | dissociation | Li-F | size_consistency_far_field | **FAIL** | 1.189 eV | `{"E_far": -2916.877355, "E_A_plus_E_B": -2918.066331, "far_dist_A": 16.0}` |
+| `orbmol-v2` | dissociation | Fe-O | size_consistency_far_field | **FAIL** | 0.67722 eV | `{"E_far": -36421.353999, "E_A_plus_E_B": -36422.031219, "far_dist_A": 16.0}` |
+| `orbmol-v2` | dissociation | Cu-O | size_consistency_far_field | **FAIL** | 1.8737 eV | `{"E_far": -46679.715498, "E_A_plus_E_B": -46677.841792, "far_dist_A": 16.0}` |
+| `orbmol-v2` | symmetry | Cu_fcc | relaxation_symmetry_preservation | **FAIL** | 0.17543 frac | `{"sg_before": "225 (Fm-3m)", "sg_after": "2 (P-1)", "symmetry_erased": true, "converged": true, "n_steps": 35}` |
+| `orbmol-v2` | symmetry | Si_diamond | wyckoff_zero_force | **FAIL** | 0.0030173 eV/A | `{}` |
+| `orbmol-v2` | symmetry | NaCl_rocksalt | wyckoff_zero_force | **FAIL** | 0.0019593 eV/A | `{}` |
+| `orbmol-v2` | symmetry | MgO_rocksalt | wyckoff_zero_force | **FAIL** | 0.024531 eV/A | `{}` |
+| `orbmol-v2` | symmetry | MgO_rocksalt | relaxation_symmetry_preservation | **FAIL** | 0.19835 frac | `{"sg_before": "225 (Fm-3m)", "sg_after": "8 (Cm)", "symmetry_erased": true, "converged": true, "n_steps": 12}` |
+| `orbmol-v2` | symmetry | SrTiO3_perovskite | wyckoff_zero_force | **FAIL** | 0.076548 eV/A | `{}` |
+| `orbmol-v2` | symmetry | SrTiO3_perovskite | relaxation_symmetry_preservation | **FAIL** | 0.19132 frac | `{"sg_before": "221 (Pm-3m)", "sg_after": "1 (P1)", "symmetry_erased": true, "converged": false, "n_steps": 80}` |
+| `orbmol-v2` | symmetry | TiO2_rutile | relaxation_symmetry_preservation | **FAIL** | 0.06438 frac | `{"sg_before": "136 (P4_2/mnm)", "sg_after": "1 (P1)", "symmetry_erased": true, "converged": true, "n_steps": 17}` |
+| `orbmol-v2` | locality | Si-O_2.00A+Cu32@60A | spectator_force_coupling | **FAIL** | 0.32924 eV/A | `{"F0_x_alone": 8.855261, "F0_x_with_spectator": 8.526068, "rel_change_pct": 3.718, "separation_A": 60.0}` |
+| `orbmol-v2` | locality | Si-O_2.00A+compressed_Cu32@60A | remote_perturbation_coupling | **FAIL** | 0.10346 eV/A | `{"F0_x_uncompressed_spec": 8.526068, "F0_x_compressed_spec": 8.629507, "separation_A": 60.0}` |
 
 ## 4. Top Cross-Model Differential Force Disagreements
 
